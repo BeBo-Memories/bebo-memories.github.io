@@ -923,7 +923,7 @@
         `--ar:${ar.toFixed(4)}`, `--pl:${g.ph.l}%`, `--pt:${(g.ph.t / ar).toFixed(3)}%`, `--pw:${g.ph.w.toFixed(3)}%`, `--phh:${(g.ph.h / ar).toFixed(3)}%`,
         `--gl:${g.left.toFixed(3)}%`, `--gt:${(g.top / ar).toFixed(3)}%`, `--gw:${g.width.toFixed(3)}%`, `--ct:${((g.ph.t + g.ph.h) / ar).toFixed(3)}%`].join(';');
       return { side, tilt, att,
-        paper: `<div class="paper" style="${st}"><div class="ph">${m.video ? `<video src="${esc(vidSrc(m.video))}" ${m.img ? `poster="${esc(th(m.img))}"` : ''} muted playsinline preload="${m.img ? 'none' : 'metadata'}"></video><span class="play-badge">▶</span>` : `<img src="${esc(th(m.img))}" data-full="${esc(m.img)}" alt="" loading="lazy" decoding="async" draggable="false">`}</div><img class="print" src="${A[pk === 'print-l' ? 'printL' : 'printR']}" alt="">${m.title ? `<span class="cap"><span>${esc(m.title)}</span></span>` : ''}</div>` };
+        paper: `<div class="paper" style="${st}"><div class="ph">${m.video ? `<video src="${esc(vidSrc(m.video))}" ${m.img ? `data-poster="${esc(th(m.img))}"` : ''} muted playsinline preload="${m.img ? 'none' : 'metadata'}"></video><span class="play-badge">▶</span>` : `<img src="${esc(th(m.img))}" data-full="${esc(m.img)}" alt="" loading="lazy" decoding="async" draggable="false">`}</div><img class="print" src="${A[pk === 'print-l' ? 'printL' : 'printR']}" alt="">${m.title ? `<span class="cap"><span>${esc(m.title)}</span></span>` : ''}</div>` };
     }
     function buildWall() {
       wallW = innerWidth;
@@ -932,6 +932,10 @@
       const io = new IntersectionObserver(es => es.forEach(e => {
         if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
       }), { threshold: .25 });
+      // أغلفة الفيديوهات بتتحمل لما تقرب من الشاشة بس — عشان أول الموقع يفتح أسرع
+      const posterIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => {
+        if (e.isIntersecting) { e.target.poster = e.target.dataset.poster; posterIO.unobserve(e.target); }
+      }), { rootMargin: '900px 0px' }) : { observe: v => { v.poster = v.dataset.poster; } };
       memories.forEach((m, i) => {
         const c = document.createElement('div');
         c.className = 'm-card';
@@ -946,7 +950,7 @@
         c.dataset.tilt = p.tilt;
         c.addEventListener('click', () => m.video ? openLightbox(m.video, m.title, true) : openSpot(c, m));
         wall.appendChild(c);
-        c.querySelectorAll('video').forEach(autoPoster);
+        c.querySelectorAll('video').forEach(v => v.dataset.poster ? posterIO.observe(v) : autoPoster(v));
         if (reduceMotion) c.classList.add('in'); else io.observe(c);
       });
     }

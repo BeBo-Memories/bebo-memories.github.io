@@ -280,14 +280,57 @@ async function addPhotoFile(file) {
   const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
   c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
   const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .85));
-  return writeFile('photos', safeName(file.name, 'jpg'), blob);
+  const name = safeName(file.name, 'jpg');
+  await makeThumb(c, name);
+  return writeFile('photos', name, blob);
+}
+// نسخة صغيرة (720 بيكسل) للحيطة والكتاب عشان الموقع يفتح أسرع — الأصلية بتفتح لما تدوس
+const newThumbs = new Set();
+async function makeThumb(src, name) {
+  try {
+    const w = src.width, h = src.height, k = Math.min(1, 720 / Math.max(w, h));
+    const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+    c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .82));
+    if (!blob) return;
+    await writeFile('photos/t', name, blob); newThumbs.add('photos/' + name);
+  } catch (e) { console.warn('thumb', e); }
+}
+// غلاف للفيديو من أول ثانية فيه (الفيديو نفسه بيترفع زي ما هو)
+const posterOf = new Map();
+function videoCover(file) {
+  return new Promise(res => {
+    const v = document.createElement('video'), u = URL.createObjectURL(file);
+    let done = false; const end = p => { if (done) return; done = true; clearTimeout(to); URL.revokeObjectURL(u); res(p); };
+    const to = setTimeout(() => end(null), 10000);
+    v.muted = true; v.playsInline = true; v.preload = 'auto';
+    v.onloadedmetadata = () => { v.currentTime = Math.min(1, (v.duration || 2) / 2); };
+    v.onseeked = async () => {
+      try {
+        if (!v.videoWidth) return end(null);
+        const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight;
+        c.getContext('2d').drawImage(v, 0, 0);
+        const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .85));
+        if (!blob) return end(null);
+        const name = safeName(file.name, 'jpg').replace(/\.jpg$/, '-cover.jpg');
+        await makeThumb(c, name);
+        end(await writeFile('photos', name, blob));
+      } catch (e) { end(null); }
+    };
+    v.onerror = () => end(null);
+    v.src = u;
+  });
 }
 async function addVideoFile(file) {
   if (file.size > 90e6) { toast(`الفيديو ${file.name} أكبر من 90 ميجا — مينفعش يترفع من هنا، ابعتهولي`); return null; }
   if (file.size > 40e6) toast(`الفيديو ${file.name} كبير (${Math.round(file.size / 1e6)} ميجا) — هياخد وقت في الرفع`);
   const ext = (file.name.split('.').pop() || 'mp4').toLowerCase();
-  return writeFile('videos', safeName(file.name, ext === 'mov' ? 'mov' : ext), file);
+  const p = await writeFile('videos', safeName(file.name, ext === 'mov' ? 'mov' : ext), file);
+  const poster = await videoCover(file);
+  if (poster) posterOf.set(p, poster);
+  return p;
 }
+const withPoster = (o, p) => { const ps = posterOf.get(p); if (ps) o.poster = ps; return o; };
 async function importFiles(files, list) {
   const busy = $('#busy'); busy.classList.add('show');
   let n = 0;
@@ -300,7 +343,7 @@ async function importFiles(files, list) {
         }
       } else if (f.type.startsWith('video/') || /\.(mp4|mov|webm|m4v)$/i.test(f.name)) {
         if (list !== 'wall' && list !== 'moments') { toast('الكتاب وكروت الأسباب صور بس'); continue; }
-        const p = await addVideoFile(f); if (!p) continue; SITE[list].push(list === 'moments' ? { video: p, title: '', text: '' } : { video: p, text: '' }); n++;
+        const p = await addVideoFile(f); if (!p) continue; SITE[list].push(withPoster(list === 'moments' ? { video: p, title: '', text: '' } : { video: p, text: '' }, p)); n++;
       }
     }
   } finally { busy.classList.remove('show'); }
@@ -379,7 +422,7 @@ function move(arr, from, to) { const [x] = arr.splice(from, 1); arr.splice(to, 0
     if (b.dataset.a === 'swap') {
       const isVid = !!arr[i].video; const f = await pick(isVid ? 'video/*' : 'image/*', false); if (!f.length) return;
       const p = isVid ? await addVideoFile(f[0]) : await addPhotoFile(f[0]); if (!p) return;
-      if (isVid) arr[i].video = p; else arr[i].photo = p;
+      if (isVid) { arr[i].video = p; delete arr[i].poster; withPoster(arr[i], p); } else arr[i].photo = p;
     }
     renderList(name); setDirty();
   };
@@ -509,6 +552,20 @@ async function save() {
       const b = await gh('/git/blobs', { method: 'POST', body: JSON.stringify({ content: await blobB64(blob), encoding: 'base64' }) });
       tree.push({ path, mode: '100644', type: 'blob', sha: b.sha });
     }
+    // قايمة النسخ الصغيرة (thumbs.js) — نضيف عليها الصور الجديدة بس
+    const usedThumbs = [...newThumbs].filter(p => pending.has('photos/t/' + p.split('/').pop()));
+    if (usedThumbs.length) {
+      say('بيجهز النسخ الصغيرة…');
+      let arr = [];
+      try {
+        const f = await gh('/contents/photos/t/thumbs.js?ref=' + BRANCH);
+        const code = decodeURIComponent(escape(atob(f.content.replace(/\n/g, ''))));
+        arr = JSON.parse(code.slice(code.indexOf('['), code.lastIndexOf(']') + 1));
+      } catch (e) { if (e.status !== 404) throw e; }
+      for (const p of usedThumbs) if (!arr.includes(p)) arr.push(p);
+      const tb = await gh('/git/blobs', { method: 'POST', body: JSON.stringify({ content: b64utf8('window.THUMBS = ' + JSON.stringify(arr) + ';\n'), encoding: 'base64' }) });
+      tree.push({ path: 'photos/t/thumbs.js', mode: '100644', type: 'blob', sha: tb.sha });
+    }
     say('بيحفظ الكلام…');
     const cb = await gh('/git/blobs', { method: 'POST', body: JSON.stringify({ content: b64utf8(contentJS()), encoding: 'base64' }) });
     tree.push({ path: 'content.js', mode: '100644', type: 'blob', sha: cb.sha });
@@ -520,7 +577,7 @@ async function save() {
       try { await gh('/git/refs/heads/' + BRANCH, { method: 'PATCH', body: JSON.stringify({ sha: c.sha }) }); break; }
       catch (e) { if (e.status !== 422 || attempt === 2) throw e; }
     }
-    pending.clear();
+    pending.clear(); newThumbs.clear();
     setDirty(false); toast('اتنشر ✓ — الموقع هيتحدّث خلال دقيقة أو اتنين');
   } catch (e) {
     toast(e.status === 401 ? 'المفتاح انتهى — ادخل تاني' : e.status === 403 || e.status === 404 ? 'المفتاح مش معاه صلاحية كتابة على الموقع' : 'حصلت مشكلة في الرفع — جرّب تاني');
