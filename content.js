@@ -14,6 +14,10 @@ window.SITE = {
   /* صورة غلاف الكتاب */
   bookCover: "photos/vid-07-cover-mvwcc6e9yde.jpg",
 
+  /* صورة شاشة البداية (Till the end) والكلام اللي تحتها */
+  tillPhoto: "photos/little-boba.jpg",
+  tillCaption: "my little princess ♡",
+
   /* الأغنية — بتبدأ لما تدوسي OPEN OUR MEMORIES */
   music: "music/song.mp3",
   startDate: "2023-02-28",
