@@ -65,6 +65,16 @@ window.SITE = {
     { video: "videos/vid-31.mp4", poster: "photos/vid-31-cover.jpg", text: "الفيديو دا من اكتر الفيديوهات الي بحبها من قلبي بجد🥰♥️" },
     { video: "videos/vid-33.mp4", poster: "photos/vid-33-cover.jpg", text: "فيديو دا هنعمل منه نسخخ كتير اوووي و كل نسخه هتكون احسن من الي قبلها باذن الله واحنا سوا ♥️🫂" },
     { video: "videos/vid-34.mp4", poster: "photos/vid-34-cover.jpg", text: "بعمل معاكي اكتر حاجه هرجع اندمم عليها بعد ما تمشي بجد (انا واثق فيكي اوووي و اني اشوفك ناجحه هيهون عليا اي حاجه الا بعدك بردو بصراحه )❤️‍🩹" },
+    { video: "videos/vid-35.mp4", poster: "photos/vid-35-cover.jpg", text: "♥️" },
+    { video: "videos/vid-36.mp4", poster: "photos/vid-36-cover.jpg", text: "♥️" },
+    { video: "videos/vid-37.mp4", poster: "photos/vid-37-cover.jpg", text: "♥️" },
+    { video: "videos/vid-38.mp4", poster: "photos/vid-38-cover.jpg", text: "♥️" },
+    { video: "videos/vid-39.mp4", poster: "photos/vid-39-cover.jpg", text: "♥️" },
+    { video: "videos/vid-40.mp4", poster: "photos/vid-40-cover.jpg", text: "♥️" },
+    { video: "videos/vid-41.mp4", poster: "photos/vid-41-cover.jpg", text: "♥️" },
+    { video: "videos/vid-42.mp4", poster: "photos/vid-42-cover.jpg", text: "♥️" },
+    { video: "videos/vid-43.mp4", poster: "photos/vid-43-cover.jpg", text: "♥️" },
+    { video: "videos/vid-44.mp4", poster: "photos/vid-44-cover.jpg", text: "♥️" },
   ],
 
   /* كتاب الذكريات */
