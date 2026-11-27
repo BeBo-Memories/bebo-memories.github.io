@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تعديل الموقع</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#F8F3EF">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Cormorant+Garamond:ital,wght@1,600&display=swap" rel="stylesheet">
+<style>
+  /* لوحة تعديل: نفس ألوان الموقع، بس هادية وعملية */
+  :root {
+    --bg: #F6F1EC; --card: #FFFFFF; --ink: #2C2225; --muted: #8A777C; --line: #EADFE1;
+    --accent: #C83E5B; --accent-2: #9E243F; --gold: #C4A062; --ok: #2F7D5B; --warn: #B4562F;
+    --f: 'Cairo', system-ui, sans-serif; --d: 'Cormorant Garamond', Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 14px/1.6 var(--f); }
+  button, input, textarea, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  .top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    padding: 12px max(16px, env(safe-area-inset-right)) 12px max(16px, env(safe-area-inset-left)); background: rgba(246,241,236,.94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  .brand { font: italic 600 22px var(--d); color: var(--accent); margin-inline-end: auto; }
+  .brand small { font: 600 11px var(--f); color: var(--muted); margin-inline-start: 8px; font-style: normal; }
+  .status { font-size: 12px; color: var(--muted); }
+  .status.dirty { color: var(--warn); font-weight: 700; }
+  .status.saved { color: var(--ok); font-weight: 700; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--card); padding: 8px 14px; border-radius: 10px; font-weight: 600; font-size: 13px; transition: .15s; }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { background: var(--accent-2); color: #fff; }
+  .btn:disabled { opacity: .45; pointer-events: none; }
+  .btn.sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+  .btn.icon { width: 32px; height: 32px; padding: 0; justify-content: center; }
+  .btn.danger:hover { border-color: #B3261E; color: #B3261E; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .wrap { max-width: 980px; margin: 0 auto; padding: 20px max(16px, env(safe-area-inset-right)) 80px max(16px, env(safe-area-inset-left)); }
+  .start { max-width: 560px; margin: 8vh auto; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 28px; text-align: center; }
+  .start h1 { font: italic 600 32px var(--d); color: var(--accent); margin: 0 0 6px; }
+  .start p { color: var(--muted); margin: 0 0 18px; }
+  .start .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .note { margin-top: 16px; padding: 10px 12px; border-radius: 10px; background: #FBF3E7; color: #7A5A2A; font-size: 12.5px; text-align: right; }
+
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 18px; }
+  .tab { border: 1px solid var(--line); background: transparent; padding: 7px 14px; border-radius: 999px; font-weight: 600; font-size: 13px; color: var(--muted); }
+  .tab.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .tab .n { font-size: 11px; opacity: .7; margin-inline-start: 4px; }
+
+  .panel { display: none; } .panel.on { display: block; }
+  .ph { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .ph h2 { margin: 0 0 0 auto; font-size: 18px; }
+  .hint { color: var(--muted); font-size: 12.5px; margin: -4px 0 14px; }
+
+  .box { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  label.f { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--muted); }
+  input[type=text], input[type=date], input[type=password], textarea, select {
+    width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: #FFFDFB; color: var(--ink); font-size: 14px; font-weight: 400; }
+  textarea { resize: vertical; min-height: 64px; line-height: 1.7; }
+  input:focus, textarea:focus, select:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px rgba(200,62,91,.12); }
+
+  .list { display: flex; flex-direction: column; gap: 10px; }
+  .item { display: grid; grid-template-columns: 26px 96px minmax(0, 1fr) auto; gap: 12px; align-items: start; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px; }
+  .item.drag-over { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(200,62,91,.12); }
+  .item.dragging { opacity: .45; }
+  .grip { cursor: grab; color: #C9B8BC; font-size: 18px; text-align: center; padding-top: 34px; user-select: none; }
+  .num { display: block; font-size: 11px; color: var(--muted); font-weight: 700; }
+  .thumb { width: 96px; height: 96px; border-radius: 10px; overflow: hidden; background: #EFE6E1; position: relative; display: grid; place-items: center; color: var(--muted); font-size: 11px; text-align: center; }
+  .thumb img, .thumb video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb .vb { position: absolute; inset: auto 6px 6px auto; background: rgba(0,0,0,.6); color: #fff; font-size: 10px; padding: 1px 6px; border-radius: 6px; }
+  .thumb.text { background: #FBF6EE; font: 400 12px 'Cairo'; padding: 8px; color: #6A5559; }
+  .fields { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .meta { font-size: 11.5px; color: var(--muted); direction: ltr; text-align: right; overflow-wrap: anywhere; }
+  .acts { display: flex; flex-direction: column; gap: 6px; }
+  .empty { text-align: center; color: var(--muted); padding: 30px; border: 1.5px dashed var(--line); border-radius: 14px; }
+  .drop { border: 2px dashed var(--gold); border-radius: 14px; padding: 16px; text-align: center; color: #8A6A2F; background: #FCF8F0; margin-bottom: 12px; transition: .15s; }
+  .drop.over { background: #F6EBD3; border-color: var(--accent); color: var(--accent); }
+  .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 13px; z-index: 50; opacity: 0; transition: .25s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+  .busy { position: fixed; inset: 0; background: rgba(246,241,236,.7); display: none; place-items: center; z-index: 60; font-weight: 700; color: var(--accent); }
+  .busy.show { display: grid; }
+  @media (max-width: 640px) {
+    .item { grid-template-columns: 72px minmax(0, 1fr); }
+    .grip { display: none; }
+    .thumb { width: 72px; height: 72px; }
+    .acts { grid-column: 1 / -1; flex-direction: row; justify-content: flex-end; }
+  }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="top" id="top" hidden>
+  <div class="brand">تعديل الموقع <small id="folder-name"></small></div>
+  <span class="status" id="status">مفيش تغييرات</span>
+  <button class="btn" id="preview">👁 افتح الموقع</button>
+  <button class="btn primary" id="save">💾 حفظ ونشر</button>
+</div>
+
+<div class="wrap">
+  <!-- البداية -->
+  <div class="start" id="start">
+    <h1>تعديل الموقع ✨</h1>
+    <p>من هنا تضيف صور وفيديوهات من التلفون وتكتب الكلام، ولما تدوس <b>حفظ ونشر</b> الموقع بيتحدّث لوحده في دقيقة.</p>
+    <label class="f" style="text-align:right">مفتاح GitHub (Token)<input type="password" id="tok" dir="ltr" placeholder="github_pat_..." autocomplete="off"></label>
+    <label style="display:flex;gap:8px;align-items:center;justify-content:center;margin:6px 0 12px;font-size:14px"><input type="checkbox" id="remember" checked> افتكرني على الجهاز ده</label>
+    <div class="row">
+      <button class="btn primary" id="open">🔓 ادخل</button>
+      <button class="btn" id="forget" hidden>انسى المفتاح</button>
+    </div>
+    <div class="note">المفتاح ده زي باسورد بيسمح للصفحة تعدّل في الموقع. محدش يقدر يعدّل من غيره، فمتبعتهوش لحد.</div>
+  </div>
+
+  <!-- المحرر -->
+  <div id="app" hidden>
+    <div class="tabs" id="tabs"></div>
+
+    <section class="panel" data-p="basics">
+      <div class="ph"><h2>الأساسيات</h2></div>
+      <div class="box grid2">
+        <label class="f">الاسم اللي بيظهر في الموقع<input type="text" id="b-name"></label>
+        <label class="f">الحرف اللي على ختم الشمع<input type="text" id="b-initial" maxlength="2"></label>
+        <label class="f">باسورد شاشة القفل (من 4 لـ 8 أرقام)<input type="text" id="b-password" inputmode="numeric" maxlength="8"></label>
+        <label class="f">تاريخ بدايتكم (لعداد الأيام)<input type="date" id="b-start"></label>
+      </div>
+    </section>
+
+    <section class="panel" data-p="intro">
+      <div class="ph"><h2>فيديو البداية</h2></div>
+      <p class="hint">بيشتغل بالصوت أول ما الباسورد يتكتب صح، وبعده الموقع بيكمّل.</p>
+      <div class="box" style="display:flex;gap:14px;align-items:center">
+        <div class="thumb" id="intro-thumb">مفيش</div>
+        <div style="flex:1;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="intro-pick">اختار فيديو</button><button class="btn sm danger" id="intro-del">شيله</button></div>
+      </div>
+      <div class="ph" style="margin-top:18px"><h2>صورة شاشة البداية</h2></div>
+      <p class="hint">الصورة اللي في البرواز فوق "Till the end" قبل زرار OPEN OUR MEMORIES.</p>
+      <div class="box" style="display:flex;gap:14px;align-items:center">
+        <div class="thumb" id="till-thumb">مفيش</div>
+        <div style="flex:1;display:flex;flex-direction:column;gap:8px">
+          <label class="f" style="margin:0">الكلام اللي تحت الصورة<input type="text" id="till-cap" dir="auto"></label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="till-pick">اختار صورة</button><button class="btn sm danger" id="till-del">شيلها</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" data-p="wall">
+      <div class="ph"><h2>حيطة الصور</h2>
+        <button class="btn sm" data-add="wall" data-kind="photo">＋ صور</button>
+        <button class="btn sm" data-add="wall" data-kind="video">＋ فيديو</button></div>
+      <p class="hint">اسحب الصور أو الفيديوهات وارميها هنا، أو دوس ＋. رتّبهم بالسحب أو بالأسهم.</p>
+      <div class="drop" data-drop="wall">ارمي صور أو فيديوهات هنا</div>
+      <div class="list" id="list-wall"></div>
+    </section>
+
+    <section class="panel" data-p="book">
+      <div class="ph"><h2>كتاب الذكريات</h2>
+        <button class="btn sm" data-add="book" data-kind="photo">＋ صفحات صور</button>
+        </div>
+      <p class="hint">كل صورة بتاخد فرد كامل: الصورة في صفحة، والكلام بخط الإيد في الصفحة اللي جنبها.</p>
+      <div class="box" style="display:flex;gap:14px;align-items:center">
+        <div class="thumb" id="cover-thumb">مفيش</div>
+        <div style="flex:1"><b>صورة الغلاف</b><div class="hint" style="margin:2px 0 8px">الصورة اللي على جلد الكتاب من برّه</div><button class="btn sm" id="cover-pick">اختار صورة</button></div>
+      </div>
+      <div class="box grid2">
+        <label class="f">أول صفحة — السطر الأول<input type="text" id="bk-line"></label>
+        <label class="f">أول صفحة — الاسم<input type="text" id="bk-name"></label>
+        <label class="f">آخر صفحة<input type="text" id="bk-end"></label>
+      </div>
+      <div class="drop" data-drop="book">ارمي صور هنا تبقى صفحات</div>
+      <div class="list" id="list-book"></div>
+    </section>
+
+    <section class="panel" data-p="moments">
+      <div class="ph"><h2>الكروت الكبيرة</h2><button class="btn sm" data-add="moments" data-kind="photo">＋ كارت صورة</button><button class="btn sm" data-add="moments" data-kind="video">＋ كارت فيديو</button></div>
+      <p class="hint">الكروت اللي بتميل مع الماوس، كل كارت صورة وعنوان وكلام.</p>
+      <div class="list" id="list-moments"></div>
+    </section>
+
+    <section class="panel" data-p="reasons">
+      <div class="ph"><h2>أسباب بحبك</h2><button class="btn sm" data-add="reasons" data-kind="photo">＋ كارت</button></div>
+      <p class="hint">الكروت اللي بتتقلب: صورة قدام، وعنوان وكلام ورا.</p>
+      <div class="list" id="list-reasons"></div>
+    </section>
+
+    <section class="panel" data-p="letter">
+      <div class="ph"><h2>الرسالة اللي في الظرف</h2><button class="btn sm" id="add-line">＋ فقرة</button></div>
+      <div class="box grid2">
+        <label class="f">أول الرسالة<input type="text" id="lt-hello" dir="ltr"></label>
+        <label class="f">الإمضاء<input type="text" id="lt-sign" dir="ltr"></label>
+      </div>
+      <div class="box grid2">
+        <label class="f">🎙️ الكلام اللي جنب الريكورد<input type="text" id="lt-vlabel"></label>
+        <label class="f">ملف الريكورد (سيبه فاضي لو مش عايزه)<input type="text" id="lt-voice" dir="ltr" placeholder="music/voice.m4a"></label>
+      </div>
+      <div class="list" id="list-lines"></div>
+    </section>
+  </div>
+</div>
+
+<input type="file" id="picker" hidden multiple>
+<div class="toast" id="toast"></div>
+<div class="busy" id="busy">بيحفظ…</div>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+let dir = null, SITE = null, dirty = false;
+const urlCache = new Map();
+// ---------- الموقع على GitHub
+const REPO = 'BeBo-Memories/bebo-memories.github.io', BRANCH = 'main', SITE_URL = 'https://bebo-memories.github.io/';
+const API = 'https://api.github.com/repos/' + REPO;
+let TOKEN = '';
+const pending = new Map();   // ملفات جديدة مستنية تترفع مع الحفظ: path -> Blob
+const LS = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
+async function gh(path, opts = {}) {
+  const r = await fetch(API + path, { ...opts, headers: { Authorization: 'Bearer ' + TOKEN, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(opts.headers || {}) } });
+  if (!r.ok) { const e = new Error('gh ' + r.status); e.status = r.status; try { e.body = await r.json(); } catch (_) {} throw e; }
+  return r.status === 204 ? null : r.json();
+}
+const b64utf8 = str => btoa(unescape(encodeURIComponent(str)));
+const blobB64 = blob => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.onerror = () => rej(fr.error); fr.readAsDataURL(blob); });
+
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 3200); }
+function setDirty(v = true) {
+  dirty = v; const st = $('#status');
+  st.className = 'status ' + (v ? 'dirty' : 'saved'); st.textContent = v ? '● فيه تغييرات متنشرتش' : '✓ اتنشر';
+}
+addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+// ---------- الدخول
+const saved = LS.get('bebo-token');
+if (saved) { $('#tok').value = saved; $('#forget').hidden = false; }
+$('#forget').onclick = () => { LS.set('bebo-token', null); $('#tok').value = ''; $('#forget').hidden = true; toast('اتمسح من الجهاز'); };
+$('#open').onclick = enter;
+$('#tok').addEventListener('keydown', e => { if (e.key === 'Enter') enter(); });
+async function enter() {
+  TOKEN = $('#tok').value.trim(); if (!TOKEN) return toast('حط المفتاح الأول');
+  const busy = $('#busy'); busy.textContent = 'بيفتح…'; busy.classList.add('show');
+  try {
+    const f = await gh('/contents/content.js?ref=' + BRANCH);
+    const code = decodeURIComponent(escape(atob(f.content.replace(/\n/g, ''))));
+    try { const w = {}; new Function('window', code)(w); SITE = w.SITE || {}; }
+    catch (e) { return toast('فيه غلطة في content.js'); }
+  } catch (e) {
+    return toast(e.status === 401 ? 'المفتاح غلط أو انتهى' : e.status === 404 || e.status === 403 ? 'المفتاح مش معاه صلاحية على الموقع' : 'مفيش نت أو GitHub مش راضي يرد');
+  } finally { busy.classList.remove('show'); busy.textContent = 'بيحفظ…'; }
+  if ($('#remember').checked) LS.set('bebo-token', TOKEN); else LS.set('bebo-token', null);
+  normalize();
+  $('#start').hidden = true; $('#app').hidden = false; $('#top').hidden = false;
+  $('#folder-name').textContent = 'bebo-memories';
+  renderAll(); setDirty(false); $('#status').textContent = 'مفيش تغييرات'; $('#status').className = 'status';
+}
+function normalize() {
+  SITE.wall ||= []; SITE.book ||= []; SITE.moments ||= []; SITE.reasons ||= [];
+  SITE.bookStart ||= { line: 'To my dearest', name: (SITE.name || 'Habiba') + ' ♡' };
+  SITE.letter ||= { hello: 'My Dearest ' + (SITE.name || 'Habiba') + ',', lines: [], sign: 'Forever Yours ♡' };
+  SITE.letter.lines ||= [];
+}
+
+// ---------- الملفات: القديمة من الموقع، والجديدة من الجهاز لحد ما تتنشر
+async function urlFor(path) {
+  if (!path) return '';
+  if (urlCache.has(path)) return urlCache.get(path);
+  if (pending.has(path)) { const u = URL.createObjectURL(pending.get(path)); urlCache.set(path, u); return u; }
+  return SITE_URL + path.split('/').map(encodeURIComponent).join('/');
+}
+const safeName = (name, ext) => {
+  const base = name.replace(/\.[^.]+$/, '').normalize('NFKD').replace(/[^\w-]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase().slice(0, 40) || 'file';
+  return `${base}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}.${ext}`;
+};
+async function writeFile(folder, name, blob) {
+  const path = `${folder}/${name}`; pending.set(path, blob); urlCache.set(path, URL.createObjectURL(blob)); return path;
+}
+// الصور بتتصغر لـ 1600 بيكسل عشان الموقع يفضل خفيف
+async function addPhotoFile(file) {
+  let bmp;
+  try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+  catch (e) { toast(`مقدرتش أفتح ${file.name} — لو صورة آيفون (HEIC) حولها لـ JPG الأول`); return null; }
+  const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .85));
+  return writeFile('photos', safeName(file.name, 'jpg'), blob);
+}
+async function addVideoFile(file) {
+  if (file.size > 90e6) { toast(`الفيديو ${file.name} أكبر من 90 ميجا — مينفعش يترفع من هنا، ابعتهولي`); return null; }
+  if (file.size > 40e6) toast(`الفيديو ${file.name} كبير (${Math.round(file.size / 1e6)} ميجا) — هياخد وقت في الرفع`);
+  const ext = (file.name.split('.').pop() || 'mp4').toLowerCase();
+  return writeFile('videos', safeName(file.name, ext === 'mov' ? 'mov' : ext), file);
+}
+async function importFiles(files, list) {
+  const busy = $('#busy'); busy.classList.add('show');
+  let n = 0;
+  try {
+    for (const f of files) {
+      if (f.type.startsWith('image/') || /\.(jpe?g|png|webp|heic)$/i.test(f.name)) {
+        if (list === 'reasons' || list === 'moments' || list === 'wall' || list === 'book') {
+          const p = await addPhotoFile(f); if (!p) continue;
+          SITE[list].push(list === 'wall' || list === 'book' ? { photo: p, text: '' } : { photo: p, title: '', text: '' }); n++;
+        }
+      } else if (f.type.startsWith('video/') || /\.(mp4|mov|webm|m4v)$/i.test(f.name)) {
+        if (list !== 'wall' && list !== 'moments') { toast('الكتاب وكروت الأسباب صور بس'); continue; }
+        const p = await addVideoFile(f); if (!p) continue; SITE[list].push(list === 'moments' ? { video: p, title: '', text: '' } : { video: p, text: '' }); n++;
+      }
+    }
+  } finally { busy.classList.remove('show'); }
+  if (n) { renderList(list); setDirty(); toast(`اتضاف ${n} — اكتب الكلام ودوس حفظ`); }
+}
+
+// ---------- الواجهة
+const TABS = [['basics', 'الأساسيات'], ['intro', 'فيديو البداية'], ['wall', 'الحيطة', 'wall'], ['book', 'الكتاب', 'book'], ['moments', 'الكروت الكبيرة', 'moments'], ['reasons', 'أسباب بحبك', 'reasons'], ['letter', 'الرسالة']];
+let tab = 'wall';
+function renderTabs() {
+  $('#tabs').innerHTML = TABS.map(([k, t, l]) => `<button class="tab${k === tab ? ' on' : ''}" data-t="${k}">${t}${l ? `<span class="n">${SITE[l].length}</span>` : ''}</button>`).join('');
+  $$('.panel').forEach(p => p.classList.toggle('on', p.dataset.p === tab));
+}
+$('#tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) { tab = b.dataset.t; renderTabs(); } };
+
+function bindInput(sel, get, set) { const el = $(sel); el.value = get() || ''; el.oninput = () => { set(el.value); setDirty(); }; }
+function renderAll() {
+  bindInput('#b-name', () => SITE.name, v => SITE.name = v);
+  bindInput('#b-initial', () => SITE.initial, v => SITE.initial = v);
+  bindInput('#b-password', () => SITE.password, v => SITE.password = v.replace(/\D/g, ''));
+  bindInput('#b-start', () => SITE.startDate, v => SITE.startDate = v);
+  bindInput('#bk-line', () => SITE.bookStart.line, v => SITE.bookStart.line = v);
+  bindInput('#till-cap', () => SITE.tillCaption || '', v => SITE.tillCaption = v);
+  bindInput('#bk-name', () => SITE.bookStart.name, v => SITE.bookStart.name = v);
+  bindInput('#bk-end', () => SITE.bookEnd, v => SITE.bookEnd = v);
+  bindInput('#lt-hello', () => SITE.letter.hello, v => SITE.letter.hello = v);
+  bindInput('#lt-sign', () => SITE.letter.sign, v => SITE.letter.sign = v);
+  bindInput('#lt-vlabel', () => SITE.letter.voiceLabel || '', v => SITE.letter.voiceLabel = v);
+  bindInput('#lt-voice', () => SITE.letter.voice || '', v => SITE.letter.voice = v.trim());
+  ['wall', 'book', 'moments', 'reasons'].forEach(renderList); renderLines(); renderMediaSlots(); renderTabs();
+}
+
+const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function renderList(name) {
+  const box = $('#list-' + name), arr = SITE[name];
+  if (!arr.length) { box.innerHTML = `<div class="empty">لسه مفيش حاجة هنا — دوس ＋ أو ارمي ملفات فوق</div>`; renderTabs(); return; }
+  box.innerHTML = arr.map((it, i) => {
+    const isText = it.write != null, isVid = !!it.video;
+    const label = name === 'book' ? `صفحة ${i + 1}` : `#${i + 1}`;
+    const thumb = isText ? `<div class="thumb text">${esc(it.write).slice(0, 60) || 'صفحة كلام'}</div>`
+      : `<div class="thumb" data-thumb="${esc(isVid ? it.video : it.photo)}" data-vid="${isVid ? 1 : ''}">…${isVid ? '<span class="vb">فيديو</span>' : ''}</div>`;
+    let fields;
+    if (isText) fields = `<label class="f">الكلام اللي في الصفحة<textarea data-k="write">${esc(it.write)}</textarea></label>`;
+    else if (name === 'moments' || name === 'reasons') fields = `<label class="f">العنوان<input type="text" data-k="title" value="${esc(it.title)}"></label><label class="f">الكلام<textarea data-k="text">${esc(it.text)}</textarea></label>`;
+    else fields = `<label class="f">${name === 'book' ? 'الكلام اللي هيتكتب في الصفحة اللي جنبها' : `الكلام اللي تحت ${isVid ? 'الفيديو' : 'الصورة'}`}<input type="text" data-k="text" value="${esc(it.text)}" placeholder="اكتب هنا…"></label>`;
+    const file = isText ? '' : `<div class="meta">${esc(isVid ? it.video : it.photo)}</div>`;
+    return `<div class="item" draggable="true" data-i="${i}">
+      <div class="grip" title="اسحب عشان ترتب">⋮⋮</div>
+      <div>${thumb}<span class="num">${label}</span></div>
+      <div class="fields">${fields}${file}</div>
+      <div class="acts">
+        <button class="btn icon sm" data-a="up" title="لفوق" ${i === 0 ? 'disabled' : ''}>↑</button>
+        <button class="btn icon sm" data-a="down" title="لتحت" ${i === arr.length - 1 ? 'disabled' : ''}>↓</button>
+        ${isText ? '' : `<button class="btn icon sm" data-a="swap" title="غيّر الملف">⇄</button>`}
+        <button class="btn icon sm danger" data-a="del" title="امسح">🗑</button>
+      </div></div>`;
+  }).join('');
+  box.querySelectorAll('[data-thumb]').forEach(async t => {
+    const u = await urlFor(t.dataset.thumb);
+    if (!u) { t.innerHTML = 'الملف مش موجود'; return; }
+    const badge = t.dataset.vid ? '<span class="vb">فيديو</span>' : '';
+    t.innerHTML = (t.dataset.vid ? `<video src="${u}#t=0.1" muted preload="metadata"></video>` : `<img src="${u}" alt="">`) + badge;
+  });
+  box.querySelectorAll('[data-k]').forEach(el => el.oninput = () => { arr[+el.closest('.item').dataset.i][el.dataset.k] = el.value; setDirty(); });
+  renderTabs();
+}
+function move(arr, from, to) { const [x] = arr.splice(from, 1); arr.splice(to, 0, x); }
+['wall', 'book', 'moments', 'reasons'].forEach(name => {
+  const box = $('#list-' + name);
+  box.onclick = async e => {
+    const b = e.target.closest('[data-a]'); if (!b) return;
+    const i = +b.closest('.item').dataset.i, arr = SITE[name];
+    if (b.dataset.a === 'up') move(arr, i, i - 1);
+    if (b.dataset.a === 'down') move(arr, i, i + 1);
+    if (b.dataset.a === 'del') { arr.splice(i, 1); toast('اتمسح — الملف نفسه لسه في الفولدر'); }
+    if (b.dataset.a === 'swap') {
+      const isVid = !!arr[i].video; const f = await pick(isVid ? 'video/*' : 'image/*', false); if (!f.length) return;
+      const p = isVid ? await addVideoFile(f[0]) : await addPhotoFile(f[0]); if (!p) return;
+      if (isVid) arr[i].video = p; else arr[i].photo = p;
+    }
+    renderList(name); setDirty();
+  };
+  // ترتيب بالسحب
+  let from = null;
+  box.addEventListener('dragstart', e => { const it = e.target.closest('.item'); if (!it) return; from = +it.dataset.i; it.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; });
+  box.addEventListener('dragend', () => { from = null; box.querySelectorAll('.item').forEach(x => x.classList.remove('dragging', 'drag-over')); });
+  box.addEventListener('dragover', e => { if (from == null) return; e.preventDefault(); const it = e.target.closest('.item'); box.querySelectorAll('.drag-over').forEach(x => x.classList.remove('drag-over')); if (it) it.classList.add('drag-over'); });
+  box.addEventListener('drop', e => { if (from == null) return; e.preventDefault(); const it = e.target.closest('.item'); if (it) { move(SITE[name], from, +it.dataset.i); renderList(name); setDirty(); } });
+});
+function pick(accept, multiple = true) {
+  return new Promise(res => { const p = $('#picker'); p.accept = accept; p.multiple = multiple; p.value = ''; p.onchange = () => res([...p.files]); p.click(); });
+}
+$$('[data-add]').forEach(b => b.onclick = async () => {
+  const list = b.dataset.add, kind = b.dataset.kind;
+  if (kind === 'write') { SITE.book.push({ write: '' }); renderList('book'); setDirty(); return; }
+  const files = await pick(kind === 'video' ? 'video/*' : 'image/*', kind !== 'video' || list === 'wall');
+  if (files.length) importFiles(files, list);
+});
+$$('[data-drop]').forEach(z => {
+  z.addEventListener('dragover', e => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); z.classList.add('over'); } });
+  z.addEventListener('dragleave', () => z.classList.remove('over'));
+  z.addEventListener('drop', e => { e.preventDefault(); z.classList.remove('over'); importFiles([...e.dataTransfer.files], z.dataset.drop); });
+});
+
+// الغلاف وفيديو البداية
+async function renderMediaSlots() {
+  const c = $('#cover-thumb'), u = await urlFor(SITE.bookCover);
+  c.innerHTML = u ? `<img src="${u}" alt="">` : 'مفيش';
+  const t = $('#intro-thumb'), iv = SITE.intro && SITE.intro.video, ip = SITE.intro && SITE.intro.poster;
+  const pu = ip ? await urlFor(ip) : '', vu = iv && !pu ? await urlFor(iv) : '';
+  t.innerHTML = pu ? `<img src="${pu}" alt=""><span class="vb">فيديو</span>` : vu ? `<video src="${vu}#t=0.1" muted preload="metadata"></video><span class="vb">فيديو</span>` : 'مفيش';
+  const tt = $('#till-thumb'), tu = SITE.tillPhoto ? await urlFor(SITE.tillPhoto) : '';
+  tt.innerHTML = tu ? `<img src="${tu}" alt="">` : 'مفيش';
+}
+$('#till-pick').onclick = async () => { const f = await pick('image/*', false); if (!f.length) return; const p = await addPhotoFile(f[0]); if (!p) return; SITE.tillPhoto = p; renderMediaSlots(); setDirty(); };
+$('#till-del').onclick = () => { SITE.tillPhoto = ''; renderMediaSlots(); setDirty(); };
+$('#cover-pick').onclick = async () => { const f = await pick('image/*', false); if (!f.length) return; const p = await addPhotoFile(f[0]); if (!p) return; SITE.bookCover = p; renderMediaSlots(); setDirty(); };
+$('#intro-pick').onclick = async () => { const f = await pick('video/*', false); if (!f.length) return; const p = await addVideoFile(f[0]); if (!p) return; SITE.intro = { video: p }; renderMediaSlots(); setDirty(); };
+$('#intro-del').onclick = () => { delete SITE.intro; renderMediaSlots(); setDirty(); };
+
+// الرسالة
+function renderLines() {
+  const box = $('#list-lines'), L = SITE.letter.lines;
+  box.innerHTML = L.length ? L.map((t, i) => `<div class="item" data-i="${i}" style="grid-template-columns:minmax(0,1fr) auto">
+      <label class="f">فقرة ${i + 1}<textarea>${esc(t)}</textarea></label>
+      <div class="acts"><button class="btn icon sm" data-a="up" ${i === 0 ? 'disabled' : ''}>↑</button><button class="btn icon sm" data-a="down" ${i === L.length - 1 ? 'disabled' : ''}>↓</button><button class="btn icon sm danger" data-a="del">🗑</button></div></div>`).join('')
+    : `<div class="empty">الرسالة فاضية — دوس ＋ فقرة</div>`;
+  box.querySelectorAll('textarea').forEach(t => t.oninput = () => { L[+t.closest('.item').dataset.i] = t.value; setDirty(); });
+}
+$('#list-lines').onclick = e => {
+  const b = e.target.closest('[data-a]'); if (!b) return; const i = +b.closest('.item').dataset.i, L = SITE.letter.lines;
+  if (b.dataset.a === 'up') move(L, i, i - 1); if (b.dataset.a === 'down') move(L, i, i + 1); if (b.dataset.a === 'del') L.splice(i, 1);
+  renderLines(); setDirty();
+};
+$('#add-line').onclick = () => { SITE.letter.lines.push(''); renderLines(); setDirty(); $$('#list-lines textarea').at(-1).focus(); };
+
+// ---------- الحفظ: بيكتب content.js
+const q = v => JSON.stringify(v ?? '');
+function itemJS(it, kind) {
+  if (it.write != null) return `{ write: ${q(it.write)} }`;
+  const media = it.video ? `video: ${q(it.video)}${it.poster ? `, poster: ${q(it.poster)}` : ''}` : `photo: ${q(it.photo)}`;
+  return kind === 'card' ? `{ ${media}, title: ${q(it.title)}, text: ${q(it.text)} }` : `{ ${media}, text: ${q(it.text)} }`;
+}
+const listJS = (arr, kind) => arr.length ? '[\n' + arr.map(it => '    ' + itemJS(it, kind) + ',').join('\n') + '\n  ]' : '[]';
+function contentJS() {
+  return `/* =====================================================================
+   ✏️  ملف المحتوى — اتكتب من صفحة التعديل (editor.html)
+   تقدر تعدّل من الصفحة دي أسهل، أو هنا يدوي لو حابب.
+   ===================================================================== */
+
+window.SITE = {
+  name: ${q(SITE.name)},
+  initial: ${q(SITE.initial)},
+  password: ${q(SITE.password)},
+
+  /* فيديو البداية */
+  intro: ${SITE.intro && SITE.intro.video ? `{ video: ${q(SITE.intro.video)}${SITE.intro.poster ? `, poster: ${q(SITE.intro.poster)}` : ''} }` : 'null'},
+
+  /* صورة غلاف الكتاب */
+  bookCover: ${q(SITE.bookCover)},
+
+  /* صورة شاشة البداية (Till the end) والكلام اللي تحتها */
+  tillPhoto: ${q(SITE.tillPhoto || '')},
+  tillCaption: ${q(SITE.tillCaption || '')},
+
+  /* الأغنية — بتبدأ لما تدوسي OPEN OUR MEMORIES */
+  music: ${q(SITE.music)},
+  startDate: ${q(SITE.startDate)},
+
+  /* حيطة الصور */
+  wall: ${listJS(SITE.wall)},
+
+  /* كتاب الذكريات */
+  bookStart: { line: ${q(SITE.bookStart.line)}, name: ${q(SITE.bookStart.name)} },
+  book: ${listJS(SITE.book)},
+  bookEnd: ${q(SITE.bookEnd)},
+
+  /* الكروت الكبيرة */
+  moments: ${listJS(SITE.moments, 'card')},
+
+  /* أسباب بحبك */
+  reasons: ${listJS(SITE.reasons, 'card')},
+
+  /* الرسالة اللي في الظرف */
+  letter: {
+    hello: ${q(SITE.letter.hello)},
+    lines: [
+${SITE.letter.lines.map(l => '      ' + q(l) + ',').join('\n')}
+    ],
+    sign: ${q(SITE.letter.sign)},
+${SITE.letter.voice ? `    /* ريكورد بصوتك — بيظهر في آخر الجواب */\n    voice: ${q(SITE.letter.voice)},\n    voiceLabel: ${q(SITE.letter.voiceLabel || '')},\n` : ''}  },
+};
+`;
+}
+async function save() {
+  if (!SITE) return;
+  if (SITE.password && !/^\d{4,8}$/.test(SITE.password)) { tab = 'basics'; renderTabs(); return toast('الباسورد لازم يكون من 4 لـ 8 أرقام'); }
+  const busy = $('#busy'); busy.classList.add('show');
+  const say = t => busy.textContent = t;
+  try {
+    // كل الملفات بتترفع في خطوة واحدة (commit واحد)
+    const files = [...pending.entries()], tree = [];
+    for (let k = 0; k < files.length; k++) {
+      const [path, blob] = files[k];
+      say(`بيرفع ${k + 1} من ${files.length}…`);
+      const b = await gh('/git/blobs', { method: 'POST', body: JSON.stringify({ content: await blobB64(blob), encoding: 'base64' }) });
+      tree.push({ path, mode: '100644', type: 'blob', sha: b.sha });
+    }
+    say('بيحفظ الكلام…');
+    const cb = await gh('/git/blobs', { method: 'POST', body: JSON.stringify({ content: b64utf8(contentJS()), encoding: 'base64' }) });
+    tree.push({ path: 'content.js', mode: '100644', type: 'blob', sha: cb.sha });
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const ref = await gh('/git/ref/heads/' + BRANCH);
+      const head = await gh('/git/commits/' + ref.object.sha);
+      const t = await gh('/git/trees', { method: 'POST', body: JSON.stringify({ base_tree: head.tree.sha, tree }) });
+      const c = await gh('/git/commits', { method: 'POST', body: JSON.stringify({ message: 'تعديل من صفحة التعديل', tree: t.sha, parents: [ref.object.sha] }) });
+      try { await gh('/git/refs/heads/' + BRANCH, { method: 'PATCH', body: JSON.stringify({ sha: c.sha }) }); break; }
+      catch (e) { if (e.status !== 422 || attempt === 2) throw e; }
+    }
+    pending.clear();
+    setDirty(false); toast('اتنشر ✓ — الموقع هيتحدّث خلال دقيقة أو اتنين');
+  } catch (e) {
+    toast(e.status === 401 ? 'المفتاح انتهى — ادخل تاني' : e.status === 403 || e.status === 404 ? 'المفتاح مش معاه صلاحية كتابة على الموقع' : 'حصلت مشكلة في الرفع — جرّب تاني');
+    console.error(e);
+  } finally { busy.classList.remove('show'); busy.textContent = 'بيحفظ…'; }
+}
+$('#save').onclick = save;
+addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(); } });
+$('#preview').onclick = () => window.open(SITE_URL + '?v=' + Date.now(), '_blank');
+</script>
+</body>
+</html>
