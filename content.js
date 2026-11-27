@@ -70,7 +70,7 @@ window.SITE = {
     { video: "videos/vid-40.mp4", poster: "photos/vid-40-cover.jpg", text: "و تفضلي انت فعلا اهم و اغلي حد ♥️♥️♥️♥️♥️🫂" },
     { video: "videos/vid-42.mp4", poster: "photos/vid-42-cover.jpg", text: "بعيش معاكي اسعد لحظات حياتي ♥️🫂" },
     { video: "videos/vid-43.mp4", poster: "photos/vid-43-cover.jpg", text: "انتي متاثره اكترر منه 😂🙂" },
-    { video: "videos/vid-44.mp4", poster: "photos/vid-44-cover.jpg", text: "بتفلسي حد ف عدد الاجيامم يخسرانهههه 😂😂" },
+    { video: "videos/vid-44.mp4", poster: "photos/vid-44-cover.jpg", text: "بتفلسي حتي ف عدد الاجيامم يخسرانهههه 😂😂" },
   ],
 
   /* كتاب الذكريات */
