@@ -71,6 +71,9 @@ window.SITE = {
     { video: "videos/vid-42.mp4", poster: "photos/vid-42-cover.jpg", text: "بعيش معاكي اسعد لحظات حياتي ♥️🫂" },
     { video: "videos/vid-43.mp4", poster: "photos/vid-43-cover.jpg", text: "انتي متاثره اكترر منه 😂🙂" },
     { video: "videos/vid-44.mp4", poster: "photos/vid-44-cover.jpg", text: "بتفلسي حتي ف عدد الاجيامم يخسرانهههه 😂😂" },
+    { photo: "photos/ce37be74-f0ed-48dc-825a-95a0e628f10e-mwzere61gof.jpg", text: "اليوم دا الجو كان جميلل و عيونك كمان 😍♥️" },
+    { photo: "photos/img_1357-mwzewuy9eat.jpg", text: "بقا بالله عليكي دا كلام 😂😂😂❤️" },
+    { photo: "photos/c713c911-5b15-4942-8c3e-1e5107d1e996-mwzere767q7.jpg", text: "الضحكه الي بتيجي بعد ما تخسر كل حاجه بجد بقا 😂" },
   ],
 
   /* كتاب الذكريات */

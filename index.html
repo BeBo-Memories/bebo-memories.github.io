@@ -255,6 +255,9 @@
     .paper .cap { overflow: hidden; }
     .paper .cap > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
     .spot-card .cap > span { display: block; -webkit-line-clamp: unset; }
+    /* خط الرقعة نقطه وحروفه بتطلع فوق السطر — مساحة صغيرة عشان مايتقصش */
+    .paper .cap > span { padding: .28em .12em .14em; }
+    .spot-card .cap, .spot-card .cap > span { overflow: visible; }
     .pinimg, .tapeimg { position: absolute; z-index: 3; pointer-events: none; max-width: none; user-select: none; }
     .pinimg { width: 18cqw; }
     .pinimg.cl { left: calc(12cqw - 18cqw * var(--hx)); top: calc(3.6cqw - 18cqw * var(--hy)); }
@@ -1228,14 +1231,23 @@
     function fitCaps(root, min = 10) {
       (root || document).querySelectorAll('.paper .cap').forEach(c => {
         const t = c.firstElementChild; if (!t || !c.clientHeight) return;
-        c.style.fontSize = ''; let fs = parseFloat(getComputedStyle(c).fontSize), n = 0;
+        c.style.fontSize = ''; t.style.webkitLineClamp = ''; let fs = parseFloat(getComputedStyle(c).fontSize), n = 0;
+        const fs0 = fs;
         const over = () => t.scrollHeight > c.clientHeight + 1 || t.scrollHeight > t.clientHeight + 1;
         while (over() && fs > min && n++ < 30) { fs -= .5; c.style.fontSize = fs + 'px'; }
+        // على الحيطة: لو سطرين مش هيكفوا مكانهم حتى بأصغر خط، يبقى سطر واحد واضح و"…" — والكلام كله بيبان لما تفتح الصورة
+        if (!c.closest('.spot-card') && t.clientHeight > c.clientHeight + 1) {
+          t.style.webkitLineClamp = '1'; fs = fs0; c.style.fontSize = ''; n = 0;
+          while (t.clientHeight > c.clientHeight + 1 && fs > 8.5 && n++ < 30) { fs -= .5; c.style.fontSize = fs + 'px'; }
+        }
       });
     }
     (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => fitCaps());
     requestAnimationFrame(() => fitCaps());
     let fitT; addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(() => fitCaps(), 200); });
+    // الحيطة بتبقى مستخبية لحد ما الباسورد يتكتب، وخط الرقعة بيتحمل متأخر — فبنظبط الكلام تاني لما تظهر ولما الخط يخلص
+    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { clearTimeout(fitT); fitT = setTimeout(() => fitCaps(), 60); });
+    { let fitted = 0; new IntersectionObserver(es => { if (es[0].isIntersecting && fitted < 2) { fitted++; fitCaps(wall); } }, { rootMargin: '400px' }).observe(wall); }
     // الاسم في كل الموقع من content.js
     (function applyName() {
       const name = SITE.name; if (!name || name === 'Habiba') return;
