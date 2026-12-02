@@ -859,9 +859,12 @@
       let counted = false;
       function parts() { let t = Math.max(0, Math.floor((Date.now() - start) / 1000));
         const d = Math.floor(t / 86400); t -= d * 86400; const h = Math.floor(t / 3600); t -= h * 3600; return { d, h, m: Math.floor(t / 60), s: t % 60 }; }
-      function set(el, v) { if (el.textContent === v) return; el.textContent = v; el.classList.remove('tick'); void el.offsetWidth; el.classList.add('tick'); }
+      // نفس حركة الرقم وهو بيتغير، من غير ما يجبر الصفحة كلها تتحسب من الأول كل ثانية
+      function set(el, v) { if (el.textContent === v) return; el.textContent = v; if (el.animate && !reduceMotion) el.animate([{ transform: 'translateY(-4px)', opacity: .35 }, { transform: 'none', opacity: 1 }], { duration: 450, easing: 'ease-out' }); }
       function render() { const p = parts(); if (counted) E.d.textContent = p.d.toLocaleString('en-US'); set(E.h, p2(p.h)); set(E.m, p2(p.m)); set(E.s, p2(p.s)); }
-      render(); setInterval(render, 1000);
+      // العداد بيشتغل بس وهو باين (لما الشاشة دي تتقفل أو الصفحة تبقى في الخلفية بيرتاح)
+      const gateEl = document.getElementById('gate-screen');
+      render(); setInterval(() => { if (!document.hidden && gateEl.style.display !== 'none') render(); }, 1000);
       // الأيام بتعد من صفر لحد الرقم أول ما الكارت يظهر، وبعدين قلوب بتطلع منه
       const io = new IntersectionObserver(es => { if (!es[0].isIntersecting) return; io.disconnect();
         const target = parts().d, t0 = performance.now();
@@ -1228,26 +1231,42 @@
 
     buildWall();
     // الكلام تحت الصور: لو طويل الخط بيصغر لوحده عشان يفضل جوه الورقة ومايطلعش على الصورة
+    // بيدور على أكبر خط يدخل في المكان (بحث نصّي سريع بدل ما يجرب كل الأحجام واحد واحد)
+    let fontsGen = 0;
+    function shrinkTo(c, fs0, lo, bad) {
+      c.style.fontSize = ''; if (!bad()) return true;
+      c.style.fontSize = lo + 'px'; if (bad()) return false;
+      let a = lo, b = fs0;               // a: بيدخل، b: مش بيدخل
+      while (b - a > .5) { const m = Math.round((a + b)) / 2; c.style.fontSize = m + 'px'; if (bad()) b = m; else a = m; }
+      c.style.fontSize = a + 'px'; return true;
+    }
+    function fitOne(c, min) {
+      const t = c.firstElementChild; if (!t || !c.clientHeight) return false;
+      const spot = !!c.closest('.spot-card'), key = c.clientWidth + 'x' + c.clientHeight + ':' + fontsGen + ':' + min;
+      if (!spot && c.dataset.fit === key) return true;
+      c.style.fontSize = ''; t.style.webkitLineClamp = '';
+      const fs0 = parseFloat(getComputedStyle(c).fontSize);
+      const over = () => t.scrollHeight > c.clientHeight + 1 || t.scrollHeight > t.clientHeight + 1;
+      if (!shrinkTo(c, fs0, min, over) && !spot && t.clientHeight > c.clientHeight + 1) {
+        // على الحيطة: لو سطرين مش هيكفوا مكانهم حتى بأصغر خط، يبقى سطر واحد واضح و"…" — والكلام كله بيبان لما تفتح الصورة
+        t.style.webkitLineClamp = '1';
+        shrinkTo(c, fs0, 8.5, () => t.clientHeight > c.clientHeight + 1);
+      }
+      c.dataset.fit = key; return true;
+    }
+    // الكلام تحت كل صورة بيتظبط لما الصورة تقرب من الشاشة بس — عشان الموقع مايعلقش وهو بيفتح
+    const capIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting && fitOne(e.target, 10)) capIO.unobserve(e.target);
+    }), { rootMargin: '700px 0px' }) : null;
     function fitCaps(root, min = 10) {
       (root || document).querySelectorAll('.paper .cap').forEach(c => {
-        const t = c.firstElementChild; if (!t || !c.clientHeight) return;
-        c.style.fontSize = ''; t.style.webkitLineClamp = ''; let fs = parseFloat(getComputedStyle(c).fontSize), n = 0;
-        const fs0 = fs;
-        const over = () => t.scrollHeight > c.clientHeight + 1 || t.scrollHeight > t.clientHeight + 1;
-        while (over() && fs > min && n++ < 30) { fs -= .5; c.style.fontSize = fs + 'px'; }
-        // على الحيطة: لو سطرين مش هيكفوا مكانهم حتى بأصغر خط، يبقى سطر واحد واضح و"…" — والكلام كله بيبان لما تفتح الصورة
-        if (!c.closest('.spot-card') && t.clientHeight > c.clientHeight + 1) {
-          t.style.webkitLineClamp = '1'; fs = fs0; c.style.fontSize = ''; n = 0;
-          while (t.clientHeight > c.clientHeight + 1 && fs > 8.5 && n++ < 30) { fs -= .5; c.style.fontSize = fs + 'px'; }
-        }
+        if (min !== 10 || !capIO) fitOne(c, min); else { capIO.unobserve(c); capIO.observe(c); }
       });
     }
-    (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => fitCaps());
-    requestAnimationFrame(() => fitCaps());
+    fitCaps();
     let fitT; addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(() => fitCaps(), 200); });
-    // الحيطة بتبقى مستخبية لحد ما الباسورد يتكتب، وخط الرقعة بيتحمل متأخر — فبنظبط الكلام تاني لما تظهر ولما الخط يخلص
-    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { clearTimeout(fitT); fitT = setTimeout(() => fitCaps(), 60); });
-    { let fitted = 0; new IntersectionObserver(es => { if (es[0].isIntersecting && fitted < 2) { fitted++; fitCaps(wall); } }, { rootMargin: '400px' }).observe(wall); }
+    // خط الرقعة بيتحمل متأخر — لما يخلص الكلام بيتظبط تاني
+    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { clearTimeout(fitT); fitT = setTimeout(() => { fontsGen++; fitCaps(); }, 60); });
     // الاسم في كل الموقع من content.js
     (function applyName() {
       const name = SITE.name; if (!name || name === 'Habiba') return;
@@ -1600,13 +1619,16 @@
     if (INTRO) { introV.src = INTRO; if (SITE.intro.poster) introV.poster = SITE.intro.poster; }
     // الأغنية — بتبدأ بعد فيديو البداية، وبتتعاد لوحدها، وفيه زرار يقفلها
     const MUSIC = SITE.music || '';
-    const song = MUSIC ? new Audio(MUSIC) : null;
     let musicOn = true, musicStarted = false;
     // الأغنية ممكن تبدأ من ثانية معيّنة (musicStart)، ولما تخلص بترجع لنفس المكان
     const MSTART = +SITE.musicStart || 0;
-    if (song) { song.loop = !MSTART; song.preload = 'auto';
-      if (MSTART) { song.addEventListener('loadedmetadata', () => { if (song.currentTime < MSTART) song.currentTime = MSTART; }, { once: true });
-        song.addEventListener('ended', () => { song.currentTime = MSTART; song.play().catch(() => {}); }); } }
+    function makeSong(at) {
+      const a = new Audio(MUSIC); a.loop = !MSTART; a.preload = 'auto';
+      a.addEventListener('loadedmetadata', () => { const t = Math.max(at || 0, MSTART); if (t && a.currentTime < t) a.currentTime = t; }, { once: true });
+      if (MSTART) a.addEventListener('ended', () => { a.currentTime = MSTART; a.play().catch(() => {}); });
+      return a;
+    }
+    let song = MUSIC ? makeSong() : null;
     const mBtn = document.getElementById('music-btn');
     // مستوى الصوت بيتظبط من خلال Web Audio (عشان الآيفون مش بيسمح يوطّي صوت الأغنية غير كده)
     const LOUD = .7, SOFT = .13;
@@ -1642,7 +1664,34 @@
     document.addEventListener('volumechange', e => { const v = e.target; if (v.tagName === 'VIDEO' && v !== introV && !v.paused) (v.muted ? setTimeout(unduck, 50) : duck()); }, true);
     ['pause', 'ended'].forEach(ev => document.addEventListener(ev, e => { if (e.target.tagName === 'VIDEO' && e.target !== introV) setTimeout(unduck, 120); }, true));
     // لو قفلتي الصفحة أو روحتي تطبيق تاني الأغنية بتقف، ولما ترجعي بتكمّل
-    document.addEventListener('visibilitychange', () => { if (!song || !musicStarted) return; if (document.hidden) song.pause(); else if (musicOn) playSong(); });
+    // على الآيفون لما الصفحة ترجع من الخلفية، الصوت اللي معدّي على Web Audio ساعات بيتشغّل بسرعة غلط (صوت المغني بيتغير).
+    // الحل: كل مرة ترجعي، الأغنية بتتعمل من جديد وتكمّل من نفس الثانية — فالصوت دايماً سليم
+    let wasHidden = false;
+    function rebuildSong() {
+      const at = song.currentTime || 0, old = song, oldCtx = window.__songCtx;
+      try { old.pause(); old.removeAttribute('src'); old.load(); } catch (_) {}
+      if (oldCtx) { try { oldCtx.close(); } catch (_) {} }
+      window.__songCtx = null; gainNode = null; fadeId++;
+      song = makeSong(at); initGain();
+    }
+    function resumeOnTap() {
+      const go = () => { document.removeEventListener('pointerdown', go, true); if (!musicOn || document.hidden) return;
+        if (window.__songCtx && window.__songCtx.state !== 'running') window.__songCtx.resume().catch(() => {});
+        playSong(); };
+      document.addEventListener('pointerdown', go, true);
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (!song || !musicStarted) return;
+      if (document.hidden) { wasHidden = true; song.pause(); if (window.__songCtx) window.__songCtx.suspend().catch(() => {}); return; }
+      if (!wasHidden) return; wasHidden = false;
+      rebuildSong();
+      if (!musicOn) return;
+      const ctx = window.__songCtx;
+      (ctx ? ctx.resume() : Promise.resolve()).catch(() => {}).then(() => {
+        if (ctx && ctx.state !== 'running') return resumeOnTap();   // الآيفون عايز لمسة الأول
+        setVol(0); song.play().then(() => fadeTo(ducked ? SOFT : LOUD)).catch(resumeOnTap);
+      });
+    });
     // ريكورد الصوت اللي في آخر الجواب — الأغنية بتسكت وهو شغال وبترجع بعده
     (function voiceNote() {
       const box = document.getElementById('lt-voice'); if (!box || !SITE.letter || !SITE.letter.voice) return;
@@ -1714,7 +1763,7 @@
       if (!deck || !deckData.length) { if (deck) deck.closest('section').style.display = 'none'; return; }
       const cards = deckData.map(d => {
         const c = document.createElement('div'); c.className = 'rcard flip-card-3d';
-        c.innerHTML = `<div class="flip-card-3d-inner"><div class="flip-face bg-white p-3 border border-[#EFE4E6]"><img src="${esc(d.img)}" alt="" decoding="async" draggable="false" class="w-full h-full object-cover rounded-2xl"></div>` +
+        c.innerHTML = `<div class="flip-card-3d-inner"><div class="flip-face bg-white p-3 border border-[#EFE4E6]"><img src="${esc(th(d.img))}" alt="" loading="lazy" decoding="async" draggable="false" class="w-full h-full object-cover rounded-2xl"></div>` +
           `<div class="flip-face flip-back p-8 flex flex-col items-center justify-between text-white text-center"><div class="w-11 h-11 rounded-full bg-white/15 flex items-center justify-center text-base">♡</div>` +
           `<div class="space-y-3"><p class="font-sans-lux text-xs tracking-[0.22em] uppercase font-bold" dir="auto">${esc(d.title)}</p><p class="text-sm text-rose-100 leading-relaxed" dir="auto">${esc(d.desc)}</p></div><div></div></div></div>`;
         deck.appendChild(c); return c;
