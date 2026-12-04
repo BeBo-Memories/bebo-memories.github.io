@@ -78,6 +78,8 @@ window.SITE = {
     { video: "videos/vid-47.mp4", poster: "photos/vid-47-cover.jpg", text: "حاجه تاني اعروسه ؟ 😂♥️" },
     { video: "videos/vid-48.mp4", poster: "photos/vid-48-cover.jpg", text: "طب انا هفضي كاوتش عربيتك ازاي بقا دلوقتيي ؟😡" },
     { video: "videos/vid-49.mp4", poster: "photos/vid-49-cover.jpg", text: "كنت بحب اووي الصفقات دي كنت عامله بسبوسه يومها 😂♥️" },
+    { photo: "photos/img-24.jpg", text: "♥️" },
+    { video: "videos/vid-50.mp4", poster: "photos/vid-50-cover.jpg", text: "♥️" },
   ],
 
   /* كتاب الذكريات */
