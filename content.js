@@ -74,11 +74,10 @@ window.SITE = {
     { photo: "photos/ce37be74-f0ed-48dc-825a-95a0e628f10e-mwzere61gof.jpg", text: "اليوم دا الجو كان جميلل و عيونك كمان 😍♥️" },
     { photo: "photos/img_1357-mwzewuy9eat.jpg", text: "بقا بالله عليكي دا كلام 😂😂😂❤️" },
     { photo: "photos/c713c911-5b15-4942-8c3e-1e5107d1e996-mwzere767q7.jpg", text: "الضحكه الي بتيجي بعد ما تخسر كل حاجه بجد بقا 😂" },
-    { video: "videos/vid-45.mp4", poster: "photos/vid-45-cover.jpg", text: "♥️" },
-    { video: "videos/vid-46.mp4", poster: "photos/vid-46-cover.jpg", text: "♥️" },
-    { video: "videos/vid-47.mp4", poster: "photos/vid-47-cover.jpg", text: "♥️" },
-    { video: "videos/vid-48.mp4", poster: "photos/vid-48-cover.jpg", text: "♥️" },
-    { video: "videos/vid-49.mp4", poster: "photos/vid-49-cover.jpg", text: "♥️" },
+    { video: "videos/vid-46.mp4", poster: "photos/vid-46-cover.jpg", text: "مش عارف هتفتكري اليوم دا ولا بس اليوم خلصت شغل وجيتلك عند شقه البحرر و قعدنا نتكلم كتيرر اووي ♥️" },
+    { video: "videos/vid-47.mp4", poster: "photos/vid-47-cover.jpg", text: "حاجه تاني اعروسه ؟ 😂♥️" },
+    { video: "videos/vid-48.mp4", poster: "photos/vid-48-cover.jpg", text: "طب انا هفضي كاوتش عربيتك ازاي بقا دلوقتيي ؟😡" },
+    { video: "videos/vid-49.mp4", poster: "photos/vid-49-cover.jpg", text: "كنت بحب اووي الصفقات دي كنت عامله بسبوسه يومها 😂♥️" },
   ],
 
   /* كتاب الذكريات */
