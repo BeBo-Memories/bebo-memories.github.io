@@ -1449,7 +1449,7 @@
           if (reduceMotion || io) return;
           io = new IntersectionObserver(es => es.forEach(e => {
             if (e.isIntersecting) { io.unobserve(e.target); play(e.target); }
-          }), { threshold: .18, rootMargin: '0px 0px -8% 0px' });
+          }), { threshold: 0, rootMargin: '0px 0px -18% 0px' });   // الأجزاء الطويلة (زي الحيطة) عنوانها يظهر أول ما توصلي لها
           secs.forEach(s => io.observe(s));
         }
       };
