@@ -77,6 +77,8 @@ window.SITE = {
     { video: "videos/vid-45.mp4", poster: "photos/vid-45-cover.jpg", text: "♥️" },
     { video: "videos/vid-46.mp4", poster: "photos/vid-46-cover.jpg", text: "♥️" },
     { video: "videos/vid-47.mp4", poster: "photos/vid-47-cover.jpg", text: "♥️" },
+    { video: "videos/vid-48.mp4", poster: "photos/vid-48-cover.jpg", text: "♥️" },
+    { video: "videos/vid-49.mp4", poster: "photos/vid-49-cover.jpg", text: "♥️" },
   ],
 
   /* كتاب الذكريات */
